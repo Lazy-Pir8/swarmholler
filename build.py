@@ -23,6 +23,9 @@ pragma cache_size=-196608;
 create table books(id integer primary key,title text,author text,year text,lang text,format text,md5 blob,source_id integer);
 """)
 reader = duckdb.connect(config={"threads": 2, "memory_limit": "512MB"})
+# Rows without a valid MD5 cannot be mapped to a torrent file. Dropping them
+# roughly halves the database, at the cost of metadata-only search hits.
+HASHED_ONLY = "--hashed-only" in sys.argv
 
 
 def add(rows):
@@ -50,7 +53,8 @@ for f in files:
     cur = reader.execute(
         """select trim(coalesce(title,'')),trim(coalesce(author,'')),year,language,extension,
         case when regexp_full_match(md5,'[a-fA-F0-9]{32}') then unhex(md5) end,zlibrary_id
-        from read_parquet(?)""",
+        from read_parquet(?)"""
+        + (" where regexp_full_match(md5,'[a-fA-F0-9]{32}')" if HASHED_ONLY else ""),
         [str(p)],
     )
     while rows := cur.fetchmany(25000):

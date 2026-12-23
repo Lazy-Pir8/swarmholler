@@ -16,6 +16,8 @@ python3 -m venv .venv
 
 This first example checks 18 Parquet files against their SHA-256 hashes and combines [Z-Library records through August 2022](https://huggingface.co/datasets/P1ayer-1/annas-archive-index) with the [current Project Gutenberg text catalog](https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz). Allow 11 GiB free for the build. The first build produced 11,861,671 records and a 1.71 GiB database. Retain the Parquet inputs for release mapping. Build updates in a fresh directory.
 
+`build.py --hashed-only` skips records without a valid MD5. Those cannot be mapped to a torrent. That build kept 6,077,366 of 11,861,725 records, including all of Project Gutenberg, in a 961 MB database instead of 1.7 GB. Search still finds every record that has a file hash.
+
 ## Search the hosted snapshot
 
 For online search alone, set SCRY_API_KEY or use ~/.scry-key. No local database is needed.
